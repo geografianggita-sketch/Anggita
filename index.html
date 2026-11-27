@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Asesmen Geografi - Dasar Peta & Skala</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f0f8ff; }
+  h1 { text-align: center; }
+  .soal { background: #fff; border-radius: 6px; margin-bottom: 15px; padding: 10px; box-shadow: 0 0 6px #ccc; }
+  .jawaban { margin-top: 8px; }
+  button { padding: 10px 20px; font-size: 16px; margin-top: 20px; cursor: pointer; }
+  .hasil { margin-top: 20px; background: #e0ffe0; padding: 15px; border-radius: 8px; }
+  .penjelasan { font-style: italic; font-size: 0.9em; margin-top: 6px; color: #333; }
+</style>
+</head>
+<body>
+
+<h1>Asesmen: Dasar-dasar Peta dan Menghitung Skala</h1>
+<form id="quizForm">
+  <!-- Soal akan dimasukkan oleh JavaScript -->
+</form>
+
+<button id="submitBtn">Submit Jawaban</button>
+
+<div id="result" class="hasil" style="display:none;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@2.4.1/dist/email.min.js"></script>
+<script>
+  // Inisialisasi EmailJS (ganti dengan data Anda)
+  emailjs.init("YOUR_EMAILJS_PUBLIC_KEY");
+
+  // Data soal lengkap
+  const questions = [
+    { id: 1, text: "Skala peta 1:50.000 berarti 1 cm di peta sama dengan 500 m di lapangan.", answer: true, explanation: "1 cm = 50.000 cm = 500 m."},
+    { id: 2, text: "Skala verbal menyatakan perbandingan jarak secara tulisan, misal “1 cm mewakili 1 km”.", answer: true, explanation: "Skala verbal menggunakan kata-kata."},
+    { id: 3, text: "Skala grafik biasanya berupa garis yang menunjukkan jarak nyata yang setara.", answer: true, explanation: "Skala grafik mudah dipakai tanpa perhitungan."},
+    { id: 4, text: "Simbol peta hanya berupa warna, tanpa gambar atau tanda lain.", answer: false, explanation: "Simbol peta bisa berupa warna, simbol, garis, dan gambar."},
+    { id: 5, text: "Jarak garis lurus pada peta disebut jarak sebenarnya.", answer: false, explanation: "Jarak pada peta bukan jarak sebenarnya di lapangan."},
+    // Tambahkan sampai 30 soal serupa...
+  ];
+
+  // Fungsi buat soal ke form
+  const form = document.getElementById("quizForm");
+  questions.forEach((q, idx) => {
+    const div = document.createElement("div");
+    div.className = "soal";
+    div.innerHTML = `
+      <strong>Soal ${idx + 1}:</strong> ${q.text}
+      <div class="jawaban">
+        <label><input type="radio" name="q${q.id}" value="true" required /> Benar</label>
+        &nbsp;&nbsp;
+        <label><input type="radio" name="q${q.id}" value="false" /> Salah</label>
+      </div>
+      <div class="penjelasan" id="exp${q.id}" style="display:none;"></div>
+    `;
+    form.appendChild(div);
+  });
+
+  // Submit handler
+  document.getElementById("submitBtn").onclick = function() {
+    const formData = new FormData(form);
+    let score = 0;
+    let hasil = "";
+    let answerSummary = [];
+
+    // Periksa tiap soal
+    for (let q of questions) {
+      let userAnsStr = formData.get("q" + q.id);
+      if (!userAnsStr) {
+        alert("Jawab semua soal sebelum submit.");
+        return;
+      }
+      let userAns = (userAnsStr === "true");
+      const expDiv = document.getElementById("exp" + q.id);
+      expDiv.style.display = "block";
+
+      if (userAns === q.answer) {
+        score++;
+        expDiv.style.color = "green";
+        expDiv.textContent = "Jawaban Anda benar. " + q.explanation;
+        hasil += `Soal ${q.id}: Benar\n`;
+      } else {
+        expDiv.style.color = "red";
+        expDiv.textContent = "Jawaban Anda salah. " + q.explanation;
+        hasil += `Soal ${q.id}: Salah\n`;
+      }
+      answerSummary.push(`Soal ${q.id} - Anda: ${userAns ? "Benar" : "Salah"} - Jawaban Benar: ${q.answer ? "Benar" : "Salah"}`);
+    }
+
+    const resultDiv = document.getElementById("result");
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML = `<h3>Skor Anda: ${score} / ${questions.length}</h3>`;
+
+    // Kirim hasil ke email via EmailJS
+    const params = {
+      to_email: "your-email@example.com", // ganti dengan email Anda
+      subject: "Hasil Asesmen Geografi Dasar Peta",
+      message: `Hasil Asesmen:\nSkor: ${score} / ${questions.length}\n\nDetail Jawaban:\n${hasil}`,
+    };
+
+    emailjs.send("YOUR_EMAILJS_SERVICE_ID", "YOUR_EMAILJS_TEMPLATE_ID", params)
+      .then(() => {
+        resultDiv.innerHTML += "<p>Hasil telah dikirim ke email Anda.</p>";
+      }, (error) => {
+        resultDiv.innerHTML += "<p>Gagal mengirim email, coba lagi nanti.</p>";
+        console.error(error);
+      });
+
+    // Scroll ke hasil
+    resultDiv.scrollIntoView({ behavior: "smooth" });
+  };
+</script>
+
+</body>
+</html>
